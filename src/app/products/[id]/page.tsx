@@ -53,22 +53,36 @@ export default function ProductDetailsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-gray-500">
-        Loading product details...
+      <div className="min-h-screen bg-slate-50/70 flex items-center justify-center">
+        <div className="w-full max-w-5xl mx-auto p-6 space-y-6 animate-pulse">
+          <div className="h-5 w-36 bg-slate-200 rounded" />
+          <div className="bg-white rounded-2xl border border-slate-200/80 p-6 grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div className="h-80 bg-slate-100 rounded-xl" />
+            <div className="space-y-4">
+              <div className="h-6 w-24 bg-slate-100 rounded-full" />
+              <div className="h-8 w-3/4 bg-slate-200 rounded" />
+              <div className="h-10 w-32 bg-slate-200 rounded" />
+              <div className="h-24 bg-slate-100 rounded" />
+            </div>
+          </div>
+        </div>
       </div>
     );
   }
 
   if (notFound || !product) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center px-4 text-center space-y-4">
-        <h1 className="text-3xl font-bold text-gray-900">Product Not Found</h1>
-        <p className="text-gray-500 max-w-md">
-          The product you are looking for does not exist or may have been removed.
+      <div className="min-h-screen bg-slate-50/70 flex flex-col items-center justify-center px-4 text-center space-y-4">
+        <div className="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-2xl font-bold">
+          404
+        </div>
+        <h1 className="text-2xl font-bold text-slate-900">Product Not Found</h1>
+        <p className="text-sm text-slate-500 max-w-md">
+          The product you are looking for does not exist or may have been removed from the catalog.
         </p>
         <Link
           href="/products"
-          className="px-5 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 transition"
+          className="px-5 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-medium hover:bg-indigo-700 shadow-sm transition"
         >
           ← Back to Products
         </Link>
@@ -77,19 +91,27 @@ export default function ProductDetailsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8 px-4">
-      <div className="max-w-5xl mx-auto space-y-6">
-        <Link
-          href="/products"
-          className="inline-flex items-center text-sm font-medium text-blue-600 hover:underline"
-        >
-          ← Back to Products
-        </Link>
+    <div className="min-h-screen bg-slate-50/70 text-slate-900 pb-12">
+      {/* Sticky Top Bar */}
+      <header className="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200/80">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+          <Link
+            href="/products"
+            className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-indigo-600 transition"
+          >
+            <span>←</span>
+            <span>Back to Products</span>
+          </Link>
+          <span className="text-xs font-mono text-slate-400">Product ID #{product.id}</span>
+        </div>
+      </header>
 
-        <div className="bg-white rounded-xl border shadow-sm p-6 grid grid-cols-1 md:grid-cols-2 gap-8">
-          {/* Left: Image Gallery */}
+      <main className="max-w-5xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+        {/* Main Product Card */}
+        <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 sm:p-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+          {/* Image Gallery */}
           <div className="space-y-3">
-            <div className="bg-gray-50 rounded-xl border p-4 flex items-center justify-center h-80">
+            <div className="bg-slate-50 rounded-2xl border border-slate-200/70 p-6 flex items-center justify-center h-80">
               <img
                 src={selectedImage || product.thumbnail}
                 alt={product.title}
@@ -98,14 +120,16 @@ export default function ProductDetailsPage() {
             </div>
 
             {product.images && product.images.length > 1 && (
-              <div className="flex gap-2 overflow-x-auto pb-1">
+              <div className="flex gap-2.5 overflow-x-auto pb-1">
                 {product.images.map((img, idx) => (
                   <button
                     key={idx}
                     type="button"
                     onClick={() => setSelectedImage(img)}
-                    className={`w-16 h-16 rounded-lg border p-1 bg-gray-50 shrink-0 ${
-                      selectedImage === img ? 'ring-2 ring-blue-600 border-blue-600' : ''
+                    className={`w-16 h-16 rounded-xl border p-1.5 bg-slate-50 shrink-0 transition ${
+                      selectedImage === img
+                        ? 'ring-2 ring-indigo-600 border-indigo-600 bg-white'
+                        : 'border-slate-200 hover:border-slate-300'
                     }`}
                   >
                     <img src={img} alt="" className="w-full h-full object-contain" />
@@ -115,53 +139,84 @@ export default function ProductDetailsPage() {
             )}
           </div>
 
+          {/* Product Details */}
           <div className="space-y-4">
-            <span className="inline-block text-xs uppercase tracking-wide font-semibold px-2.5 py-1 bg-blue-50 text-blue-700 rounded-md">
-              {product.category}
+            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wide bg-indigo-50 text-indigo-700">
+              {product.category.replace('-', ' ')}
             </span>
 
-            <h1 className="text-2xl font-bold text-gray-900">{product.title}</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 leading-tight">
+              {product.title}
+            </h1>
 
-            <div className="flex items-center gap-4 text-sm text-gray-600">
-              <span>⭐ <strong>{product.rating}</strong> rating</span>
-              <span>•</span>
-              <span>Stock: <strong>{product.stock}</strong> units</span>
+            <div className="flex flex-wrap items-center gap-3 text-sm">
+              <span className="inline-flex items-center gap-1 font-semibold text-slate-800">
+                <span className="text-amber-400">★</span> {product.rating.toFixed(1)}
+              </span>
+              <span className="text-slate-300">|</span>
+              <span
+                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                  product.stock > 10
+                    ? 'bg-emerald-50 text-emerald-700'
+                    : 'bg-amber-50 text-amber-700'
+                }`}
+              >
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    product.stock > 10 ? 'bg-emerald-500' : 'bg-amber-500'
+                  }`}
+                />
+                {product.stock} units in stock
+              </span>
             </div>
 
-            <p className="text-3xl font-bold text-gray-900">${product.price.toFixed(2)}</p>
+            <div className="pt-1">
+              <p className="text-3xl font-bold text-slate-900">${product.price.toFixed(2)}</p>
+            </div>
 
-            <p className="text-sm text-gray-600 leading-relaxed pt-2 border-t">
-              {product.description}
-            </p>
+            <div className="pt-4 border-t border-slate-100">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">
+                Description
+              </h3>
+              <p className="text-sm text-slate-600 leading-relaxed">{product.description}</p>
+            </div>
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border shadow-sm p-6 space-y-4">
-          <h2 className="text-lg font-bold text-gray-900">
-            Customer Reviews ({product.reviews?.length || 0})
-          </h2>
+        {/* Customer Reviews */}
+        <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 sm:p-8 space-y-5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-bold text-slate-900">
+              Customer Reviews ({product.reviews?.length || 0})
+            </h2>
+          </div>
 
           {product.reviews && product.reviews.length > 0 ? (
-            <div className="divide-y">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {product.reviews.map((review, index) => (
-                <div key={index} className="py-4 first:pt-0 last:pb-0 space-y-1">
+                <div
+                  key={index}
+                  className="p-4 rounded-xl bg-slate-50/70 border border-slate-200/60 space-y-2"
+                >
                   <div className="flex items-center justify-between">
-                    <span className="font-medium text-sm text-gray-900">
+                    <span className="font-semibold text-sm text-slate-900">
                       {review.reviewerName}
                     </span>
-                    <span className="text-xs text-amber-600 font-medium">
-                      {'⭐'.repeat(review.rating)} ({review.rating}/5)
+                    <span className="text-xs font-semibold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full">
+                      ★ {review.rating}/5
                     </span>
                   </div>
-                  <p className="text-sm text-gray-600">{review.comment}</p>
+                  <p className="text-sm text-slate-600 leading-relaxed">{review.comment}</p>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-sm text-gray-500">No reviews available for this product.</p>
+            <p className="text-sm text-slate-500 py-4 text-center bg-slate-50 rounded-xl">
+              No reviews available for this product yet.
+            </p>
           )}
         </div>
-      </div>
+      </main>
     </div>
   );
 }

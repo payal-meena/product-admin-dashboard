@@ -12,61 +12,89 @@ interface Props {
 export default function ProductList({ products, onEdit, onDelete }: Props) {
   return (
     <>
-      <div className="hidden md:block bg-white rounded-xl border overflow-hidden shadow-sm">
+      {/* DESKTOP TABLE */}
+      <div className="hidden md:block bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
         <table className="w-full text-left border-collapse">
-          <thead className="bg-gray-50 border-b text-xs uppercase text-gray-500">
+          <thead className="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
             <tr>
-              <th className="p-4">Product</th>
-              <th className="p-4">Category</th>
-              <th className="p-4">Price</th>
-              <th className="p-4">Rating</th>
-              <th className="p-4">Stock</th>
-              <th className="p-4 text-right">Actions</th>
+              <th className="py-3.5 px-5">Product</th>
+              <th className="py-3.5 px-5">Category</th>
+              <th className="py-3.5 px-5">Price</th>
+              <th className="py-3.5 px-5">Rating</th>
+              <th className="py-3.5 px-5">Inventory</th>
+              <th className="py-3.5 px-5 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y text-sm">
+          <tbody className="divide-y divide-slate-100 text-sm">
             {products.map((product) => (
-              <tr key={product.id} className="hover:bg-gray-50 transition">
-                <td className="p-4 flex items-center gap-3">
-                  <img
-                    src={product.thumbnail}
-                    alt={product.title}
-                    className="w-12 h-12 rounded-lg object-cover bg-gray-100 border"
-                  />
-                  <Link
-                    href={`/products/${product.id}`}
-                    className="font-medium text-blue-600 hover:underline"
-                  >
-                    {product.title}
-                  </Link>
+              <tr key={product.id} className="group hover:bg-slate-50/80 transition-colors">
+                <td className="py-3.5 px-5">
+                  <div className="flex items-center gap-3.5">
+                    <img
+                      src={product.thumbnail}
+                      alt={product.title}
+                      className="w-12 h-12 rounded-xl object-cover bg-slate-100 border border-slate-200/70 shrink-0"
+                    />
+                    <div className="min-w-0">
+                      <Link
+                        href={`/products/${product.id}`}
+                        className="font-semibold text-slate-900 group-hover:text-indigo-600 transition-colors line-clamp-1"
+                      >
+                        {product.title}
+                      </Link>
+                      <p className="text-xs text-slate-400 mt-0.5">ID #{product.id}</p>
+                    </div>
+                  </div>
                 </td>
-                <td className="p-4 capitalize text-gray-600">{product.category}</td>
-                <td className="p-4 font-semibold">${product.price.toFixed(2)}</td>
-                <td className="p-4">⭐ {product.rating}</td>
-                <td className="p-4">
+
+                <td className="py-3.5 px-5">
+                  <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700 capitalize">
+                    {product.category.replace('-', ' ')}
+                  </span>
+                </td>
+
+                <td className="py-3.5 px-5 font-semibold text-slate-900">
+                  ${product.price.toFixed(2)}
+                </td>
+
+                <td className="py-3.5 px-5">
+                  <span className="inline-flex items-center gap-1 text-slate-700 font-medium">
+                    <span className="text-amber-400">★</span> {product.rating.toFixed(1)}
+                  </span>
+                </td>
+
+                <td className="py-3.5 px-5">
                   <span
-                    className={`px-2 py-1 rounded text-xs font-medium ${
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${
                       product.stock > 10
-                        ? 'bg-green-50 text-green-700'
+                        ? 'bg-emerald-50 text-emerald-700'
                         : 'bg-amber-50 text-amber-700'
                     }`}
                   >
-                    {product.stock} in stock
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full ${
+                        product.stock > 10 ? 'bg-emerald-500' : 'bg-amber-500'
+                      }`}
+                    />
+                    {product.stock} left
                   </span>
                 </td>
-                <td className="p-4 text-right space-x-3">
-                  <button
-                    onClick={() => onEdit(product)}
-                    className="text-blue-600 hover:underline font-medium"
-                  >
-                    Edit
-                  </button>
-                  <button
-                    onClick={() => onDelete(product)}
-                    className="text-red-600 hover:underline font-medium"
-                  >
-                    Delete
-                  </button>
+
+                <td className="py-3.5 px-5 text-right">
+                  <div className="inline-flex items-center gap-1.5">
+                    <button
+                      onClick={() => onEdit(product)}
+                      className="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 hover:border-slate-300 transition"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      onClick={() => onDelete(product)}
+                      className="px-3 py-1.5 rounded-lg text-xs font-medium text-rose-600 bg-rose-50/60 hover:bg-rose-100 transition"
+                    >
+                      Delete
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}
@@ -74,33 +102,54 @@ export default function ProductList({ products, onEdit, onDelete }: Props) {
         </table>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:hidden">
+      {/* MOBILE CARDS */}
+      <div className="grid grid-cols-1 gap-3.5 md:hidden">
         {products.map((product) => (
-          <div key={product.id} className="bg-white p-4 rounded-xl border shadow-sm space-y-3">
-            <div className="flex gap-3">
+          <div
+            key={product.id}
+            className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm space-y-3"
+          >
+            <div className="flex gap-3.5">
               <img
                 src={product.thumbnail}
                 alt={product.title}
-                className="w-16 h-16 rounded-lg object-cover bg-gray-100 border"
+                className="w-16 h-16 rounded-xl object-cover bg-slate-100 border border-slate-200/70 shrink-0"
               />
-              <div className="flex-1">
+              <div className="flex-1 min-w-0">
                 <Link
                   href={`/products/${product.id}`}
-                  className="font-semibold text-blue-600 hover:underline"
+                  className="font-semibold text-slate-900 hover:text-indigo-600 line-clamp-1"
                 >
                   {product.title}
                 </Link>
-                <p className="text-xs text-gray-500 capitalize mt-0.5">{product.category}</p>
-                <p className="font-bold text-base mt-1">${product.price.toFixed(2)}</p>
+                <span className="inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 capitalize">
+                  {product.category.replace('-', ' ')}
+                </span>
+                <p className="font-bold text-base text-slate-900 mt-1.5">
+                  ${product.price.toFixed(2)}
+                </p>
               </div>
             </div>
-            <div className="flex items-center justify-between text-xs text-gray-600 pt-2 border-t">
-              <span>⭐ {product.rating} • Stock: {product.stock}</span>
-              <div className="space-x-3 font-medium">
-                <button onClick={() => onEdit(product)} className="text-blue-600">
+
+            <div className="flex items-center justify-between pt-3 border-t border-slate-100 text-xs">
+              <div className="flex items-center gap-3 text-slate-600">
+                <span className="font-medium">
+                  <span className="text-amber-400">★</span> {product.rating.toFixed(1)}
+                </span>
+                <span>•</span>
+                <span>{product.stock} in stock</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => onEdit(product)}
+                  className="px-2.5 py-1 rounded-lg border border-slate-200 text-slate-700 font-medium"
+                >
                   Edit
                 </button>
-                <button onClick={() => onDelete(product)} className="text-red-600">
+                <button
+                  onClick={() => onDelete(product)}
+                  className="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 font-medium"
+                >
                   Delete
                 </button>
               </div>

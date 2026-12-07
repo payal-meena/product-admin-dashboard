@@ -10,8 +10,9 @@ import ProductList from '@/components/ProductList';
 import Pagination from '@/components/Pagination';
 import ProductFormModal from '@/components/ProductFormModal';
 import DeleteConfirmModal from '@/components/DeleteConfirmModal';
+import TableSkeleton from '@/components/TableSkeleton';
 
-const ALLOWED_LIMITS = [10, 20, 50];
+const ALLOWED_LIMITS =[10, 20, 50];
 const ALLOWED_SORTS = ['price', 'rating', 'title'];
 
 function ProductsContent() {
@@ -43,6 +44,12 @@ function ProductsContent() {
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [deletingProduct, setDeletingProduct] = useState<Product | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 3000);
+  };
 
   const updateUrl = (updates: Record<string, string | null>) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -107,27 +114,65 @@ function ProductsContent() {
     return list;
   }, [products, addedProducts, updatedProducts, deletedIds, page, search, category]);
 
+  const localChangesCount =
+    addedProducts.length + Object.keys(updatedProducts).length + deletedIds.size;
+
   return (
-    <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b px-6 py-4 flex items-center justify-between">
-        <h1 className="text-xl font-bold">Product Admin</h1>
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => setIsAddOpen(true)}
-            className="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition"
-          >
-            + Add Product
-          </button>
-          <button
-            onClick={logout}
-            className="border border-gray-300 text-gray-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-gray-100 transition"
-          >
-            Logout
-          </button>
+    <div className="min-h-screen bg-slate-50/70 text-slate-900">
+      {/* Sticky Glass Header */}
+      <header className="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold shadow-sm">
+              P
+            </div>
+            <div>
+              <h1 className="text-base font-bold text-slate-900 leading-none">Product Admin</h1>
+              <p className="text-xs text-slate-500 mt-1 hidden sm:block">Catalog & Inventory Manager</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            <span className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">
+              <span className="w-2 h-2 rounded-full bg-emerald-500" />
+              emilys
+            </span>
+            <button
+              onClick={() => setIsAddOpen(true)}
+              className="bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm font-medium hover:bg-indigo-700 shadow-sm transition"
+            >
+              + Add Product
+            </button>
+            <button
+              onClick={logout}
+              className="border border-slate-200 text-slate-700 px-3.5 py-2 rounded-xl text-sm font-medium hover:bg-slate-100 transition"
+            >
+              Logout
+            </button>
+          </div>
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto p-6 space-y-5">
+      {/* Main Content */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5">
+        {/* Quick Stats Bar */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+            <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Catalog</p>
+            <p className="text-2xl font-bold text-slate-900 mt-1">{total} Products</p>
+          </div>
+          <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+            <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">Active Filter</p>
+            <p className="text-lg font-semibold text-slate-800 mt-1.5 capitalize truncate">
+              {search ? `Search: "${search}"` : category ? category.replace('-', ' ') : 'All Categories'}
+            </p>
+          </div>
+          <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+            <p className="text-xs font-medium text-slate-500 uppercase tracking-wider">Session Edits</p>
+            <p className="text-2xl font-bold text-indigo-600 mt-1">{localChangesCount}</p>
+          </div>
+        </div>
+
         <ProductFilters
           search={search}
           category={category}
@@ -140,20 +185,21 @@ function ProductsContent() {
         />
 
         {loading ? (
-          <div className="py-20 text-center text-gray-500">Loading products...</div>
+          <TableSkeleton />
         ) : error ? (
-          <div className="py-16 text-center bg-white rounded-xl border space-y-3">
-            <p className="text-red-600 font-medium">{error}</p>
+          <div className="py-16 text-center bg-white rounded-2xl border border-slate-200/80 space-y-3">
+            <p className="text-rose-600 font-medium">{error}</p>
             <button
               onClick={() => setRetryCount((c) => c + 1)}
-              className="px-4 py-2 bg-gray-900 text-white rounded-lg text-sm hover:bg-gray-800"
+              className="px-4 py-2 bg-slate-900 text-white rounded-xl text-sm hover:bg-slate-800"
             >
               Retry
             </button>
           </div>
         ) : displayProducts.length === 0 ? (
-          <div className="py-20 text-center bg-white rounded-xl border text-gray-500">
-            No products found.
+          <div className="py-20 text-center bg-white rounded-2xl border border-slate-200/80 space-y-2">
+            <p className="text-slate-800 font-semibold">No products found</p>
+            <p className="text-sm text-slate-500">Try clearing your search or category filter.</p>
           </div>
         ) : (
           <>
@@ -173,11 +219,14 @@ function ProductsContent() {
         )}
       </main>
 
+      {/* Modals */}
       {(isAddOpen || editingProduct) && (
         <ProductFormModal
           product={editingProduct}
           categories={categories}
           onClose={() => {
+            if (isAddOpen) showToast('New product added to catalog');
+            if (editingProduct) showToast('Product changes saved');
             setIsAddOpen(false);
             setEditingProduct(null);
           }}
@@ -187,8 +236,18 @@ function ProductsContent() {
       {deletingProduct && (
         <DeleteConfirmModal
           product={deletingProduct}
-          onClose={() => setDeletingProduct(null)}
+          onClose={() => {
+            showToast('Product removed from catalog');
+            setDeletingProduct(null);
+          }}
         />
+      )}
+
+      {/* Toast Notification */}
+      {toast && (
+        <div className="fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2">
+          <span className="text-emerald-400">✓</span> {toast}
+        </div>
       )}
     </div>
   );
@@ -196,7 +255,7 @@ function ProductsContent() {
 
 export default function ProductsPage() {
   return (
-    <Suspense fallback={<div className="p-10 text-center">Loading dashboard...</div>}>
+    <Suspense fallback={<div className="p-10 text-center text-slate-500">Loading dashboard...</div>}>
       <ProductsContent />
     </Suspense>
   );
